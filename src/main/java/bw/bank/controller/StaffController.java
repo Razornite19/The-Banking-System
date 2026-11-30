@@ -47,10 +47,12 @@ public class StaffController {
             throw new IllegalArgumentException("Initial deposit must be a valid non-negative number.");
         }
 
+        String normalizedId = customerId.trim().toUpperCase();
+
         return switch (accountType.toUpperCase()) {
-            case "SAVINGS" -> accountService.openSavingsAccount(customerId.trim(), deposit, branch.trim());
-            case "INVESTMENT" -> accountService.openInvestmentAccount(customerId.trim(), deposit, branch.trim());
-            case "CHEQUE" -> accountService.openChequeAccount(customerId.trim(), deposit, branch.trim());
+            case "SAVINGS" -> accountService.openSavingsAccount(normalizedId, deposit, branch.trim());
+            case "INVESTMENT" -> accountService.openInvestmentAccount(normalizedId, deposit, branch.trim());
+            case "CHEQUE" -> accountService.openChequeAccount(normalizedId, deposit, branch.trim());
             default -> throw new IllegalArgumentException("Invalid account type selected.");
         };
     }
@@ -60,7 +62,7 @@ public class StaffController {
     }
 
     public List<Account> getCustomerAccounts(String customerId) throws SQLException {
-        return accountService.getCustomerAccounts(customerId);
+        return accountService.getCustomerAccounts(customerId == null ? "" : customerId.trim().toUpperCase());
     }
 
     public List<Transaction> getAccountTransactions(String accountNumber) throws SQLException {
